@@ -31,27 +31,33 @@ packages/
 ## 快速开始
 
 ```bash
-# 安装依赖
+# 1. 安装依赖
 pnpm install
+#   ↑ 如果 Electron 二进制下载失败（部分 Windows 环境下 `extract-zip`
+#     静默中断），手动拉取：
+#   1) 打开 https://github.com/electron/electron/releases 找到对应版本
+#      （查看 node_modules/.pnpm/electron@<ver>/node_modules/electron/package.json）
+#   2) 下载 electron-v<ver>-win32-x64.zip
+#   3) 解压到 node_modules/.pnpm/electron@<ver>/node_modules/electron/dist/
+#   4) 写 node_modules/.pnpm/electron@<ver>/node_modules/electron/path.txt
+#      内容为 electron.exe（Windows）或 electron（macOS/Linux）
+#   5) 写 node_modules/.pnpm/electron@<ver>/node_modules/electron/dist/version
+#      内容为 <ver>（去掉 v 前缀）
 
-# 开发：Electron 桌面
+# 2. 开发：Electron 桌面
 pnpm dev:desktop
 
-# 开发：VSCode 扩展
+# 3. 开发：VSCode 扩展（需要先在 VSCode 里打开 apps/vscode-extension 目录，按 F5）
 pnpm dev:extension
 
 # 类型检查
 pnpm typecheck
-
 # Lint
 pnpm lint
-
 # 格式化
 pnpm format
-
 # 构建
 pnpm build
-
 # 打包
 pnpm dist:desktop    # Electron 安装包
 pnpm dist:extension  # .vsix

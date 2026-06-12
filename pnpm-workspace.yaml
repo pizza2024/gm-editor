@@ -1,8 +1,12 @@
 packages:
   - 'apps/*'
   - 'packages/*'
-allowBuilds:
-  '@vscode/vsce-sign': set this to true or false
-  electron: set this to true or false
-  esbuild: set this to true or false
-  keytar: set this to true or false
+
+# Allow native postinstall scripts for these packages.
+# Without this, electron won't download its binary, esbuild's native
+# binary won't be unpacked, and the VSCode extension signing binary
+# is missing. pnpm 11 ignores build scripts by default for security.
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+  - '@vscode/vsce-sign'
