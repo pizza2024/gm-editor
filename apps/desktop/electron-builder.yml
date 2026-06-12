@@ -1,0 +1,41 @@
+appId: dev.gm-editor.app
+productName: gm-editor
+copyright: Copyright © 2026 gm-editor
+directories:
+  output: release/${version}
+  buildResources: resources
+files:
+  - '!**/.vscode/*'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{electron.vite.config.ts,electron-builder.yml}'
+  - '!**/*.{md,markdown}'
+asarUnpack:
+  - resources/**
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-${arch}-${target}.${ext}
+nsis:
+  artifactName: ${productName}-${version}-${arch}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  artifactName: ${productName}-${version}-${arch}-${ext}
+linux:
+  target:
+    - AppImage
+  category: Development
+  artifactName: ${productName}-${version}-${arch}.${ext}
+publish: null

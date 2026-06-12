@@ -1,0 +1,51 @@
+{
+  "name": "@gm-editor/renderer",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/renderer.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./entry": "./src/entry.tsx",
+    "./host": "./src/host/index.ts",
+    "./host/electron": "./src/host/electron-adapter.ts",
+    "./host/vscode": "./src/host/vscode-adapter.ts",
+    "./styles": "./src/styles/globals.css"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.62.0",
+    "@tanstack/react-router": "^1.92.0",
+    "@workspace/shared": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "@xyflow/react": "^12.3.5",
+    "dagre": "^0.8.5",
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sonner": "^1.7.1",
+    "zod": "^3.24.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@tanstack/router-devtools": "^1.92.0",
+    "@tanstack/router-plugin": "^1.92.0",
+    "@types/dagre": "^0.7.52",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0-beta.7",
+    "@tailwindcss/vite": "^4.0.0-beta.7",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

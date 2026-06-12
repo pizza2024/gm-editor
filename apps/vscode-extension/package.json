@@ -1,0 +1,99 @@
+{
+  "name": "@gm-editor/extension",
+  "displayName": "gm-editor",
+  "description": "Visual canvas for git operations (graph + drag-and-drop)",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "gm-editor",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["SCM Providers", "Visualization"],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onView:gm-editor.repos",
+    "onCommand:gm-editor.openGraph",
+    "workspaceContains:**/.git"
+  ],
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "gm-editor.repos",
+          "name": "gm-editor",
+          "icon": "$(git-branch)",
+          "contextualTitle": "gm-editor"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gm-editor",
+          "title": "gm-editor",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gm-editor.openGraph",
+        "title": "Open gm-editor Graph",
+        "category": "gm-editor",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "gm-editor.addRepo",
+        "title": "Add Current Workspace to gm-editor",
+        "category": "gm-editor"
+      },
+      {
+        "command": "gm-editor.refresh",
+        "title": "Refresh",
+        "category": "gm-editor",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gm-editor.addRepo",
+          "when": "view == gm-editor.repos",
+          "group": "navigation"
+        },
+        {
+          "command": "gm-editor.refresh",
+          "when": "view == gm-editor.repos",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gm-editor.openGraph",
+          "when": "view == gm-editor.repos && viewItem == repo",
+          "group": "inline"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run build",
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -watch -p tsconfig.json",
+    "package": "vsce package",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gm-editor/renderer": "workspace:*",
+    "@workspace/git-core": "workspace:*",
+    "@workspace/shared": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "isomorphic-git": "1.27.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.2"
+  }
+}

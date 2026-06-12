@@ -1,0 +1,78 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+out/
+dist/
+build/
+release/
+*.tsbuildinfo
+
+# Cache
+.vite/
+.turbo/
+.cache/
+.eslintcache
+
+# Test
+coverage/
+*.lcov
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Auto-generated
+*.gen.ts
+*.gen.tsx
+src/renderer/routeTree.gen.ts
+
+# tsc composite emit artifacts (source packages use noEmit but the
+# typecheck pass still produces these in some cases)
+*.d.ts.map
+**/dist/**/*.d.ts
+**/dist/**/*.js
+# tsc build info (incremental)
+*.tsbuildinfo
+**/tsconfig.tsbuildinfo
+**/tsconfig.*.tsbuildinfo
+# vite typegen (electron-vite / vite emits .d.ts and .js alongside source)
+# Only ignore the ones that live next to source files
+apps/desktop/src/**/*.d.ts
+apps/desktop/src/**/*.d.ts.map
+apps/desktop/src/**/*.js
+apps/desktop/src/**/*.js.map
+apps/desktop/electron.vite.config.d.ts
+apps/desktop/electron.vite.config.js
+apps/desktop/electron.vite.config.d.ts.map
+apps/desktop/electron.vite.config.js.map
+apps/desktop/electron-vite.d.ts
+apps/desktop/electron-vite.d.ts.map
+apps/desktop/electron-vite.js
+apps/desktop/electron-vite.js.map
+packages/renderer/vite.config.d.ts
+packages/renderer/vite.config.d.ts.map
+packages/renderer/vite.config.js
+packages/renderer/vite.config.js.map
+packages/*/src/**/*.d.ts
+packages/*/src/**/*.d.ts.map
+packages/*/src/**/*.js
+packages/*/src/**/*.js.map

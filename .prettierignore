@@ -1,0 +1,14 @@
+node_modules
+out
+dist
+build
+release
+coverage
+.vite
+.turbo
+.cache
+*.tsbuildinfo
+*.gen.ts
+*.gen.tsx
+src/renderer/routeTree.gen.ts
+pnpm-lock.yaml

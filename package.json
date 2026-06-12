@@ -1,0 +1,42 @@
+{
+  "name": "gm-editor",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Local git management tool with visual canvas (Electron + VSCode Extension)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@11.5.0",
+  "scripts": {
+    "dev:desktop": "pnpm --filter @gm-editor/desktop dev",
+    "dev:extension": "pnpm --filter @gm-editor/extension dev",
+    "build": "pnpm -r build",
+    "build:renderer": "pnpm --filter @gm-editor/renderer build",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dist:desktop": "pnpm --filter @gm-editor/desktop dist",
+    "dist:extension": "pnpm --filter @gm-editor/extension dist",
+    "dist": "pnpm dist:desktop && pnpm dist:extension",
+    "clean": "pnpm -r exec rimraf out dist node_modules/.vite .turbo"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.5",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.37.3",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.9",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0"
+  }
+}

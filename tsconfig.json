@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/shared" },
+    { "path": "./packages/git-core" },
+    { "path": "./packages/ui" },
+    { "path": "./packages/renderer" },
+    { "path": "./apps/desktop" },
+    { "path": "./apps/vscode-extension" }
+  ]
+}
