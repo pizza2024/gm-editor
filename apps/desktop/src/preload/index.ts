@@ -1,5 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { IPC, type ConfirmOptions, type MessageOptions, type OpenDiffOptions } from '@workspace/shared';
+import {
+  IPC,
+  type ConfirmOptions,
+  type MessageOptions,
+  type OpenDiffOptions,
+} from '@workspace/shared';
 
 /**
  * Preload script. Exposes a tightly-scoped `window.gm` API to the renderer.
@@ -52,3 +57,6 @@ if (process.contextIsolated) {
 }
 
 export type GmApi = typeof api;
+
+// dev watch ping: touch to trigger rebuild
+// dev watch ping 2: trigger rebuild restart test

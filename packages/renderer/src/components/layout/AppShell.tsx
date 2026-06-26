@@ -14,19 +14,20 @@ export interface AppShellProps {
  */
 export function AppShell({ sidebar, children, detail, className }: AppShellProps) {
   return (
-    <div className={cn('flex flex-col h-full w-full overflow-hidden bg-background text-foreground', className)}>
+    <div
+      className={cn(
+        'bg-background text-foreground flex h-full w-full flex-col overflow-hidden',
+        className,
+      )}
+    >
       <header className="shrink-0">
         {/* Title bar injected here for frameless window support */}
       </header>
       <div className="flex flex-1 overflow-hidden">
-        <aside className="flex w-64 shrink-0 flex-col border-r bg-muted/30">
-          {sidebar}
-        </aside>
-      <main className="flex-1 overflow-hidden">{children}</main>
+        <aside className="bg-muted/30 flex w-64 shrink-0 flex-col border-r">{sidebar}</aside>
+        <main className="flex-1 overflow-hidden">{children}</main>
         {detail && (
-          <aside className="flex w-96 shrink-0 flex-col border-l bg-muted/20">
-            {detail}
-          </aside>
+          <aside className="bg-muted/20 flex w-96 shrink-0 flex-col border-l">{detail}</aside>
         )}
       </div>
     </div>
