@@ -11,6 +11,13 @@ const api = {
   invoke(channel: string, payload?: unknown): Promise<unknown> {
     return ipcRenderer.invoke(channel, payload);
   },
+  send(channel: string, payload?: unknown): void {
+    void ipcRenderer.send(channel, payload);
+  },
+  // Convenience for window actions (min/max/close)
+  winInvoke(action: string): void {
+    void ipcRenderer.send('win:invoke', action);
+  },
   on(channel: string, handler: (payload: unknown) => void): () => void {
     const wrapped = (_e: unknown, payload: unknown) => handler(payload);
     ipcRenderer.on(channel, wrapped);

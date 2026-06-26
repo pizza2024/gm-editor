@@ -49,8 +49,22 @@ function waitForVite(url, timeout = 30000) {
   const pnpmCmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   const vite = spawn(pnpmCmd, ['exec', 'vite', '--port', '5173'], { cwd: rendererDir, stdio: 'inherit', shell: false });
 
-  console.log('Starting electron-vite watcher for main/preload builds...');
-  const evBuild = spawn(pnpmCmd, ['exec', 'electron-vite', 'build', '--watch'], { cwd: desktopDir, stdio: 'inherit', shell: false });
+  console.log('Building electron main/preload (initial build)...');
+  // Do an initial build of main/preload. We'll watch source files and rebuild on change.
+  async function runBuild() {
+    return new Promise((resolve, reject) => {
+      const b = spawn(pnpmCmd, ['exec', 'electron-vite', 'build'], { cwd: desktopDir, stdio: 'inherit', shell: false });
+      b.on('exit', (code) => {
+        if (code === 0) resolve(); else reject(new Error('build failed'));
+      });
+    });
+  }
+
+  try {
+    await runBuild();
+  } catch (err) {
+    console.error('Initial build failed:', err);
+  }
 
   try {
     await waitForVite('http://127.0.0.1:5173/');
@@ -67,8 +81,38 @@ function waitForVite(url, timeout = 30000) {
     spawn('pnpm', ['exec', 'electron', '--', '.','--user-data-dir=./.electron_user_data'], { cwd: desktopDir, stdio: 'inherit', shell: true });
     return;
   }
+  let electron = spawn(electronExe, ['.','--user-data-dir=./.electron_user_data'], { cwd: desktopDir, stdio: 'inherit', shell: false });
 
-  const electron = spawn(electronExe, ['.','--user-data-dir=./.electron_user_data'], { cwd: desktopDir, stdio: 'inherit', shell: false });
+  // Watch main and preload sources for changes and rebuild+restart Electron
+  const watchPaths = [
+    join(desktopDir, 'src', 'main'),
+    join(desktopDir, 'src', 'preload'),
+  ];
+  let rebuildTimer = null;
+  const debounceMs = 250;
+
+  function scheduleRebuild() {
+    if (rebuildTimer) clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(async () => {
+      console.log('Change detected — rebuilding main/preload...');
+      try {
+        await runBuild();
+        console.log('Rebuild succeeded — restarting Electron');
+        try { electron.kill(); } catch {}
+        electron = spawn(electronExe, ['.','--user-data-dir=./.electron_user_data'], { cwd: desktopDir, stdio: 'inherit', shell: false });
+      } catch (err) {
+        console.error('Rebuild failed:', err);
+      }
+    }, debounceMs);
+  }
+
+  for (const p of watchPaths) {
+    try {
+      fs.watch(p, { recursive: true }, () => scheduleRebuild());
+    } catch (err) {
+      // ignore watch errors
+    }
+  }
 
   function shutdown() {
     console.log('Shutting down child processes...');

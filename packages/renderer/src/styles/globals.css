@@ -94,6 +94,8 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+  /* Title bar styles */
+  .titlebar-button { -webkit-app-region: no-drag; }
 
 @layer utilities {
   .scrollbar-thin {
