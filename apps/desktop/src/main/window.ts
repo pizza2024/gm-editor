@@ -6,6 +6,7 @@ import { buildCspHeader } from './security/csp';
 const isDev = is.dev;
 
 export function createWindow(): BrowserWindow {
+  const isMac = process.platform === 'darwin';
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -13,10 +14,12 @@ export function createWindow(): BrowserWindow {
     minHeight: 600,
     show: false,
     autoHideMenuBar: !isDev,
-    titleBarStyle: 'hidden',
+    // Use native frame on Windows/Linux for standard window controls and dragging
+    frame: !isMac,
+    titleBarStyle: isMac ? 'hidden' : undefined,
     backgroundColor: '#ffffff',
     webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
+      preload: join(__dirname, '../preload/index.mjs'),
       sandbox: !isDev, // dev: off (Vite HMR); prod: on
       contextIsolation: true,
       nodeIntegration: false,
