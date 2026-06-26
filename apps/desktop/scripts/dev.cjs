@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { spawn } = require('child_process');
+const execa = require('execa');
 const { join, resolve } = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -7,6 +7,26 @@ const http = require('http');
 const root = resolve(__dirname, '..', '..');
 const rendererDir = resolve(root, 'packages', 'renderer');
 const desktopDir = resolve(root, 'apps', 'desktop');
+
+function findPnpmPs1() {
+  const appData = process.env.APPDATA;
+  if (!appData) return null;
+  const candidate = join(appData, 'npm', 'pnpm.ps1');
+  if (fs.existsSync(candidate)) return candidate;
+  return null;
+}
+
+function findPnpmCjs() {
+  const pnpmDir = join(root, 'node_modules', '.pnpm');
+  if (!fs.existsSync(pnpmDir)) return null;
+  const entries = fs.readdirSync(pnpmDir);
+  for (const e of entries) {
+    if (!e.startsWith('pnpm@')) continue;
+    const candidate = join(pnpmDir, e, 'node_modules', 'pnpm', 'bin', 'pnpm.cjs');
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
 
 function findElectronExe() {
   const pnpmDir = join(root, 'node_modules', '.pnpm');
@@ -27,13 +47,7 @@ function findElectronExe() {
   return null;
 }
 
-function startProcess(cmd, args, opts) {
-  const p = spawn(cmd, args, Object.assign({ stdio: 'inherit', shell: false }, opts));
-  p.on('exit', (code) => {
-    console.log(`${cmd} exited with ${code}`);
-  });
-  return p;
-}
+// using execa for child processes for better cross-platform behavior
 
 function waitForVite(url, timeout = 30000) {
   const start = Date.now();
@@ -55,16 +69,34 @@ function waitForVite(url, timeout = 30000) {
 
 (async () => {
   console.log('Starting renderer Vite server...');
-  const pnpmCmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+  // start renderer Vite server via pnpm using execa
+  const pnpmPs1 = findPnpmPs1();
+  const pnpmCjs = findPnpmCjs();
   let vite;
-  if (process.platform === 'win32') {
-    vite = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'pnpm exec vite --port 5173'], {
+  if (process.platform === 'win32' && pnpmCjs) {
+    vite = execa('node', [pnpmCjs, 'exec', 'vite', '--port', '5173'], {
       cwd: rendererDir,
       stdio: 'inherit',
       shell: false,
     });
+  } else if (process.platform === 'win32' && pnpmPs1) {
+    vite = execa(
+      'powershell',
+      [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        `& '${pnpmPs1}' exec vite --port 5173`,
+      ],
+      {
+        cwd: rendererDir,
+        stdio: 'inherit',
+        shell: false,
+      },
+    );
   } else {
-    vite = spawn(pnpmCmd, ['exec', 'vite', '--port', '5173'], {
+    vite = execa('pnpm', ['exec', 'vite', '--port', '5173'], {
       cwd: rendererDir,
       stdio: 'inherit',
       shell: false,
@@ -74,26 +106,36 @@ function waitForVite(url, timeout = 30000) {
   console.log('Building electron main/preload (initial build)...');
   // Do an initial build of main/preload. We'll watch source files and rebuild on change.
   async function runBuild() {
-    return new Promise((resolve, reject) => {
-      let b;
-      if (process.platform === 'win32') {
-        b = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'pnpm exec electron-vite build'], {
-          cwd: desktopDir,
-          stdio: 'inherit',
-          shell: false,
-        });
-      } else {
-        b = spawn(pnpmCmd, ['exec', 'electron-vite', 'build'], {
-          cwd: desktopDir,
-          stdio: 'inherit',
-          shell: false,
-        });
-      }
-      b.on('exit', (code) => {
-        if (code === 0) resolve();
-        else reject(new Error('build failed'));
+    // execa will throw on non-zero exit code
+    if (process.platform === 'win32' && pnpmCjs) {
+      await execa('node', [pnpmCjs, 'exec', 'electron-vite', 'build'], {
+        cwd: desktopDir,
+        stdio: 'inherit',
+        shell: false,
       });
-    });
+    } else if (process.platform === 'win32' && pnpmPs1) {
+      await execa(
+        'powershell',
+        [
+          '-NoProfile',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-Command',
+          `& '${pnpmPs1}' exec electron-vite build`,
+        ],
+        {
+          cwd: desktopDir,
+          stdio: 'inherit',
+          shell: false,
+        },
+      );
+    } else {
+      await execa('pnpm', ['exec', 'electron-vite', 'build'], {
+        cwd: desktopDir,
+        stdio: 'inherit',
+        shell: false,
+      });
+    }
   }
 
   try {
@@ -111,23 +153,28 @@ function waitForVite(url, timeout = 30000) {
   }
 
   const electronExe = findElectronExe();
+  let electron;
   if (!electronExe) {
     console.error(
       'Electron executable not found in pnpm store. Falling back to pnpm exec electron',
     );
     // fallback to pnpm exec electron
-    spawn('pnpm', ['exec', 'electron', '--', '.', '--user-data-dir=./.electron_user_data'], {
+    electron = execa(
+      'pnpm',
+      ['exec', 'electron', '--', '.', '--user-data-dir=./.electron_user_data'],
+      {
+        cwd: desktopDir,
+        stdio: 'inherit',
+        shell: false,
+      },
+    );
+  } else {
+    electron = execa(electronExe, ['.', '--user-data-dir=./.electron_user_data'], {
       cwd: desktopDir,
       stdio: 'inherit',
-      shell: true,
+      shell: false,
     });
-    return;
   }
-  let electron = spawn(electronExe, ['.', '--user-data-dir=./.electron_user_data'], {
-    cwd: desktopDir,
-    stdio: 'inherit',
-    shell: false,
-  });
 
   // Watch main and preload sources for changes and rebuild+restart Electron
   const watchPaths = [join(desktopDir, 'src', 'main'), join(desktopDir, 'src', 'preload')];
@@ -142,13 +189,25 @@ function waitForVite(url, timeout = 30000) {
         await runBuild();
         console.log('Rebuild succeeded — restarting Electron');
         try {
-          electron.kill();
+          electron.kill('SIGTERM');
         } catch {}
-        electron = spawn(electronExe, ['.', '--user-data-dir=./.electron_user_data'], {
-          cwd: desktopDir,
-          stdio: 'inherit',
-          shell: false,
-        });
+        if (electronExe) {
+          electron = execa(electronExe, ['.', '--user-data-dir=./.electron_user_data'], {
+            cwd: desktopDir,
+            stdio: 'inherit',
+            shell: false,
+          });
+        } else {
+          electron = execa(
+            'pnpm',
+            ['exec', 'electron', '--', '.', '--user-data-dir=./.electron_user_data'],
+            {
+              cwd: desktopDir,
+              stdio: 'inherit',
+              shell: false,
+            },
+          );
+        }
       } catch (err) {
         console.error('Rebuild failed:', err);
       }
@@ -169,10 +228,7 @@ function waitForVite(url, timeout = 30000) {
       electron.kill();
     } catch {}
     try {
-      evBuild.kill();
-    } catch {}
-    try {
-      vite.kill();
+      if (vite && vite.kill) vite.kill();
     } catch {}
     process.exit();
   }
